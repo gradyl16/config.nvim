@@ -225,7 +225,7 @@ return {
                 checkThirdParty = true,
                 library = {
                   vim.env.VIMRUNTIME,
-                  '~/.local/share/nvim/lazy/dracula.nvim',
+                  '~/.local/share/nvim/lazy/catppuccin',
                 },
               },
               -- other settings ...

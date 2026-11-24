@@ -4,13 +4,15 @@
 
 return {
   {
-    'binhtran432k/dracula.nvim',
-    lazy = false,
+    'catppuccin/nvim',
+    name = 'catppuccin',
     priority = 1000,
-    opts = {},
     init = function()
-      vim.cmd.colorscheme 'dracula'
+      vim.cmd.colorscheme 'catppuccin-mocha'
     end,
+  },
+  {
+    'binhtran432k/dracula.nvim',
   },
   { 'folke/tokyonight.nvim' }, -- sick neon theme
 }

@@ -142,23 +142,28 @@ return {
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       local servers = {
         clangd = {
-          format = { enable = true },
+          filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' },
         },
-        gopls = {},
+        gopls = {
+          -- default list includes gotmpl, which Neovim doesn't detect
+          filetypes = { 'go', 'gomod', 'gowork' },
+        },
         jedi_language_server = {},
         rust_analyzer = {
-          ['rust-analyzer'] = {
-            checkOnSave = {
-              command = 'clippy',
-            },
-            rustfmt = {
-              overrideCommand = { 'leptosfmt', '--stdin', '--rustfmt' },
-            },
-            procMacro = {
-              ignored = {
-                leptos_macro = {
-                  'component',
-                  'server',
+          settings = {
+            ['rust-analyzer'] = {
+              checkOnSave = {
+                command = 'clippy',
+              },
+              rustfmt = {
+                overrideCommand = { 'leptosfmt', '--stdin', '--rustfmt' },
+              },
+              procMacro = {
+                ignored = {
+                  leptos_macro = {
+                    'component',
+                    'server',
+                  },
                 },
               },
             },
@@ -241,21 +246,25 @@ return {
       -- You can add other tools here that you want Mason to install
       -- for you, so that they are available from within Neovim.
       local ensure_installed = vim.tbl_keys(servers or {})
+      vim.list_extend(ensure_installed, {
+        -- formatters used by conform.nvim
+        'prettier',
+        'black',
+        'isort',
+        'tex-fmt',
+      })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+
+      -- Apply the overrides above on top of nvim-lspconfig's defaults.
+      -- (mason-lspconfig v2 removed `handlers`; it now just calls
+      -- vim.lsp.enable(), so config must go through vim.lsp.config().)
+      for server_name, server in pairs(servers) do
+        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+        vim.lsp.config(server_name, server)
+      end
 
       require('mason-lspconfig').setup {
         automatic_enable = true,
-        ensure_installed = ensure_installed,
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for tsserver)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
       }
     end,
   },

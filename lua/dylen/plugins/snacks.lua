@@ -5,7 +5,10 @@ return {
     lazy = false,
     ---@type snacks.Config
     opts = {
-      bigfile = { enabled = true },
+      bigfile = {
+        enabled = true,
+        size = 0.75 * 1024 * 1024, -- 0.75 MiB (carried over from bigfile.nvim)
+      },
       dashboard = {
         sections = {
           { section = 'header' },
@@ -40,7 +43,8 @@ return {
       indent = { enabled = true },
       input = { enabled = true },
       image = {
-        enabled = true,
+        -- zellij can't pass through the kitty graphics protocol
+        enabled = vim.env.ZELLIJ == nil,
         doc = {
           enabled = true,
           inline = true,

@@ -11,8 +11,13 @@ return {
       -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
       --
       local languages = {
-        'sh',
+        'bash',
         'html',
+        'scss',
+        'svelte',
+        'typst',
+        'yaml',
+        'regex',
         'css',
         'lua',
         'javascript',
@@ -32,9 +37,16 @@ return {
 
       require('nvim-treesitter').install(languages)
 
+      -- Map parser names to the filetypes that use them (e.g. bash -> sh,
+      -- tsx -> typescriptreact) so the autocmd matches real filetypes.
+      local filetypes = {}
+      for _, lang in ipairs(languages) do
+        vim.list_extend(filetypes, vim.treesitter.language.get_filetypes(lang))
+      end
+
       -- Start Treesitter automatically
       vim.api.nvim_create_autocmd('FileType', {
-        pattern = languages,
+        pattern = filetypes,
         callback = function()
           -- syntax highlighting, provided by Neovim
           vim.treesitter.start()

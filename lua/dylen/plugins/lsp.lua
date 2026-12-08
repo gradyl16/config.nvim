@@ -146,6 +146,7 @@ return {
         },
         gopls = {},
         jedi_language_server = {},
+        tailwindcss = {},
         rust_analyzer = {
           ['rust-analyzer'] = {
             checkOnSave = {
@@ -243,19 +244,17 @@ return {
       local ensure_installed = vim.tbl_keys(servers or {})
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+      -- Register each server's config with the native vim.lsp.config API
+      -- (Neovim 0.11+). mason-lspconfig v2 then calls vim.lsp.enable() for
+      -- every installed server. Its old `handlers` option no longer exists.
+      for server_name, server in pairs(servers) do
+        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+        vim.lsp.config(server_name, server)
+      end
+
       require('mason-lspconfig').setup {
         automatic_enable = true,
         ensure_installed = ensure_installed,
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for tsserver)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
       }
     end,
   },

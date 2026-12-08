@@ -10,5 +10,9 @@ return {
     "nvim-telescope/telescope.nvim",
     "neovim/nvim-lspconfig",
   },
-  opts = {}
+  opts = {
+    -- Don't let tailwind-tools set up the server through the deprecated
+    -- require('lspconfig') API; tailwindcss is enabled in lsp.lua instead.
+    server = { override = false },
+  },
 }

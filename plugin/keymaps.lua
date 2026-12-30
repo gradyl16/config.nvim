@@ -114,11 +114,6 @@ end)
 
 -- [[ Plugin Keymaps ]]
 --
--- Markdown preview
-set('n', '<leader>o', function()
-  vim.fn.jobstart({ 'tatum', 'serve', '--open', vim.fn.expand '%' }, { noremap = true, silent = true })
-end)
-
 -- Persistence
 --
 -- load the session for the current directory

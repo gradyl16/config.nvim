@@ -2,6 +2,7 @@
 
 return {
   'nvim-java/nvim-java',
+  ft = 'java', -- load (with spring-boot.nvim) only when a Java file is opened
   config = function()
     require('java').setup {
       jdk = {

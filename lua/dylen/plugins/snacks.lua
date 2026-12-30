@@ -5,7 +5,8 @@ return {
     lazy = false,
     ---@type snacks.Config
     opts = {
-      bigfile = { enabled = true },
+      -- Replaces bigfile.nvim (removed): same job, no deprecated vim.validate call.
+      bigfile = { enabled = true, size = 0.75 * 1024 * 1024 }, -- 0.75 MiB, as bigfile.nvim had
       dashboard = {
         sections = {
           { section = 'header' },
@@ -39,13 +40,10 @@ return {
       explorer = { enabled = true },
       indent = { enabled = true },
       input = { enabled = true },
-      image = {
-        enabled = true,
-        doc = {
-          enabled = true,
-          inline = true,
-        },
-      },
+      -- Off: zellij doesn't pass the kitty graphics protocol through yet, so images can't
+      -- render. Re-enable (doc = { enabled = true, inline = true }) once it does.
+      image = { enabled = false },
+      -- noice (noice.lua) owns vim.notify and LSP progress and draws them with this.
       notifier = {
         enabled = true,
         timeout = 3000,
@@ -97,9 +95,10 @@ return {
       {
         '<leader>n',
         function()
-          Snacks.picker.notifications()
+          -- noice owns messages/notifications (noice.lua); this lists all of them, errors included.
+          Snacks.picker.noice()
         end,
-        desc = 'Notification History',
+        desc = 'Notification / Message History',
       },
       {
         '-',
@@ -252,13 +251,6 @@ return {
           Snacks.picker.autocmds()
         end,
         desc = 'Autocmds',
-      },
-      {
-        '<leader>sb',
-        function()
-          Snacks.picker.lines()
-        end,
-        desc = 'Buffer Lines',
       },
       {
         '<leader>sc',
@@ -460,13 +452,6 @@ return {
         desc = 'Select Scratch Buffer',
       },
       {
-        '<leader>n',
-        function()
-          Snacks.notifier.show_history()
-        end,
-        desc = 'Notification History',
-      },
-      {
         '<leader>bd',
         function()
           Snacks.bufdelete()
@@ -501,20 +486,6 @@ return {
           Snacks.notifier.hide()
         end,
         desc = 'Dismiss All Notifications',
-      },
-      {
-        '<c-/>',
-        function()
-          Snacks.terminal()
-        end,
-        desc = 'Toggle Terminal',
-      },
-      {
-        '<c-_>',
-        function()
-          Snacks.terminal()
-        end,
-        desc = 'which_key_ignore',
       },
       {
         ']]',

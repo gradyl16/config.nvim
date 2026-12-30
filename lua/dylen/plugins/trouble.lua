@@ -5,7 +5,6 @@
 return {
   {
     'folke/trouble.nvim',
-    optional = true,
     specs = {
       'folke/snacks.nvim',
       opts = function(_, opts)
@@ -27,6 +26,7 @@ return {
       end,
     },
     cmd = 'Trouble',
+    opts = {}, -- runs setup(), which is what creates the :Trouble command
     keys = {
       {
         '<leader>xx',

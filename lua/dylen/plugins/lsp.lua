@@ -7,8 +7,7 @@ return {
       'williamboman/mason-lspconfig.nvim',
       'WhoIsSethDaniel/mason-tool-installer.nvim',
 
-      -- Useful status updates for LSP.
-      { 'j-hui/fidget.nvim', opts = {} },
+      -- LSP progress is shown by noice (noice.lua).
     },
     config = function()
       -- Brief aside: **What is LSP?**
@@ -40,36 +39,23 @@ return {
       --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
       --    function will be executed to configure the current buffer
       vim.api.nvim_create_autocmd('LspAttach', {
-        group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
+        group = vim.api.nvim_create_augroup('lsp-attach', { clear = true }),
         callback = function(event)
           local map = function(keys, func, desc)
             vim.keymap.set('n', keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
           end
 
-          -- Jump to the definition of the word under your cursor.
-          --  This is where a variable was first declared, or where a function is defined, etc.
-          --  To jump back, press <C-t>.
-          map('gd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
-
-          -- Find references for the word under your cursor.
-          map('gr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
-
-          -- Jump to the implementation of the word under your cursor.
-          --  Useful when your language has ways of declaring types without an actual implementation.
-          map('gI', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
-
-          -- Jump to the type of the word under your cursor.
-          --  Useful when you're not sure what type a variable is and you want to see
-          --  the definition of its *type*, not where it was *defined*.
-          map('<leader>D', require('telescope.builtin').lsp_type_definitions, 'Type [D]efinition')
-
-          -- Fuzzy find all the symbols in your current document.
-          --  Symbols are things like variables, functions, types, etc.
-          map('<leader>ds', require('telescope.builtin').lsp_document_symbols, '[D]ocument [S]ymbols')
-
-          -- Fuzzy find all the symbols in your current workspace.
-          --  Similar to document symbols, except searches over your entire project.
-          map('<leader>ws', require('telescope.builtin').lsp_dynamic_workspace_symbols, '[W]orkspace [S]ymbols')
+          -- gd, gD, gr, gI and gy (definition/declaration/references/implementation/type) are
+          -- global snacks.picker mappings in snacks.lua. These are LSP-only extras.
+          map('<leader>D', function()
+            Snacks.picker.lsp_type_definitions()
+          end, 'Type [D]efinition')
+          map('<leader>ds', function()
+            Snacks.picker.lsp_symbols()
+          end, '[D]ocument [S]ymbols')
+          map('<leader>ws', function()
+            Snacks.picker.lsp_workspace_symbols()
+          end, '[W]orkspace [S]ymbols')
 
           -- Execute a code action, usually your cursor needs to be on top of an error
           -- or a suggestion from your LSP for this to activate.
@@ -77,40 +63,14 @@ return {
 
           -- Opens a popup that displays documentation about the word under your cursor
           --  See `:help K` for why this keymap.
-          map('K', vim.lsp.buf.hover, 'Hover Documentation')
+          --  Neovim's own hover asks every attached server at once (in .vue files vtsls knows the
+          --  TypeScript, vue_ls knows the HTML) and shows their answers together in one window,
+          --  saying "No information available" only if none of them had anything.
+          map('K', vim.lsp.buf.hover, 'Hover Documentation') -- border comes from 'winborder'
 
-          -- WARN: This is not Goto Definition, this is Goto Declaration.
-          --  For example, in C this would take you to the header.
-          map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
-
-          -- The following two autocommands are used to highlight references of the
-          -- word under your cursor when your cursor rests there for a little while.
-          --    See `:help CursorHold` for information about when this is executed
-          --
-          -- When you move your cursor, the highlights will be cleared (the second autocommand).
+          -- Highlighting references of the word under the cursor is done by
+          -- snacks.words (see snacks.lua), so there is no autocmd for it here.
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client.server_capabilities.documentHighlightProvider then
-            local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
-            vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-              buffer = event.buf,
-              group = highlight_augroup,
-              callback = vim.lsp.buf.document_highlight,
-            })
-
-            vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-              buffer = event.buf,
-              group = highlight_augroup,
-              callback = vim.lsp.buf.clear_references,
-            })
-
-            vim.api.nvim_create_autocmd('LspDetach', {
-              group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
-              callback = function(event2)
-                vim.lsp.buf.clear_references()
-                vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
-              end,
-            })
-          end
 
           -- The following autocommand is used to enable inlay hints in your
           -- code, if the language server you are using supports them
@@ -141,12 +101,39 @@ return {
       --  - settings (table): Override the default settings passed when initializing the server.
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       local servers = {
+        -- clangd/gopls filetypes are the defaults minus names Neovim never assigns
+        -- (they only produced "Unknown filetype" warnings in :checkhealth vim.lsp).
         clangd = {
-          format = { enable = true },
+          filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' }, -- dropped c.doxygen, cpp.doxygen
         },
-        gopls = {},
+        gopls = {
+          filetypes = { 'go', 'gomod', 'gowork' }, -- dropped gotmpl
+        },
         jedi_language_server = {},
-        tailwindcss = {},
+        tailwindcss = {
+          -- Web files only (its defaults also cover markdown, PHP, Elixir, Clojure, ... and it
+          -- treats any .git folder as a project root, so it started in e.g. every README).
+          filetypes = {
+            'html', 'css', 'scss', 'sass', 'less',
+            'javascript', 'javascriptreact', 'typescript', 'typescriptreact',
+            'vue', 'svelte', 'astro',
+          },
+        },
+        -- cssls and tailwindcss both attach to .css files: cssls for plain CSS (properties,
+        -- validation, formatting), tailwindcss for classes in @apply, theme values, etc.
+        -- Teach cssls Tailwind's at-rules so it stops flagging @theme/@apply/@utility/...
+        -- as "Unknown at rule" (other unknown at-rules, e.g. typos, are still reported).
+        cssls = {
+          on_init = function(client)
+            -- The CSS server only loads custom data when told to (init_options.dataPaths is
+            -- ignored by this server), so send it the Tailwind at-rules file once it's up.
+            -- The list is wrapped once more because JSON-RPC spreads array params into
+            -- arguments: the server's handler must receive the list itself.
+            client:notify('css/customDataChanged', {
+              { vim.uri.from_fname(vim.fn.stdpath 'config' .. '/data/tailwind.css-data.json') },
+            })
+          end,
+        },
         rust_analyzer = {
           ['rust-analyzer'] = {
             checkOnSave = {
@@ -166,13 +153,21 @@ return {
           },
         },
         vtsls = {
-          init_options = {
-            plugins = {
-              {
-                name = '@vue/typescript-plugin',
-                location = vim.fn.expand '$MASON/packages' .. '/vue-language-server' .. '/node_modules/@vue/language-server',
-                languages = { 'vue' },
-                configNamespace = 'typescript',
+          -- vtsls reads tsserver plugins from settings.vtsls.tsserver.globalPlugins
+          -- (`init_options.plugins` is the ts_ls format and vtsls ignores it). Without this
+          -- plugin vtsls can't answer anything in .vue files (hover, highlight, definitions...).
+          settings = {
+            vtsls = {
+              tsserver = {
+                globalPlugins = {
+                  {
+                    name = '@vue/typescript-plugin',
+                    location = vim.fn.stdpath 'data' .. '/mason/packages/vue-language-server/node_modules/@vue/language-server',
+                    languages = { 'vue' },
+                    configNamespace = 'typescript',
+                    enableForWorkspaceTypeScriptVersions = true,
+                  },
+                },
               },
             },
           },
@@ -180,6 +175,15 @@ return {
         },
         vue_ls = {
           on_init = function(client)
+            -- Symbols in .vue files (script and template) are renamed and referenced by vtsls,
+            -- through the Vue TypeScript plugin; vue_ls answers those with "nothing to rename"
+            -- and no references. That breaks inc-rename, which renames with the first
+            -- rename-capable server (vue_ls attaches first) and gives up on its preview once
+            -- vue_ls's empty references arrive. So leave rename and references to vtsls.
+            -- vue_ls only loses renaming an HTML tag pair.
+            client.server_capabilities.renameProvider = nil
+            client.server_capabilities.referencesProvider = nil
+
             client.handlers['tsserver/request'] = function(_, result, context)
               local clients = vim.lsp.get_clients { bufnr = context.bufnr, name = 'vtsls' }
               if #clients == 0 then
@@ -188,8 +192,9 @@ return {
               end
               local ts_client = clients[1]
 
-              local param = table.unpack(result)
-              local id, command, payload = table.unpack(param)
+              -- Neovim runs LuaJIT (Lua 5.1): `unpack` is a global, there is no `table.unpack`.
+              local param = unpack(result)
+              local id, command, payload = unpack(param)
               ts_client:exec_cmd({
                 title = 'typescript.tsserverRequest:' .. command,
                 command = 'typescript.tsserverRequest',
@@ -198,7 +203,8 @@ return {
                   payload,
                 },
               }, { bufnr = context.bufnr }, function(_, r)
-                local response_data = { { id, r.body } }
+                -- `r` is nil when tsserver returns nothing/an error; still answer so vue_ls isn't left waiting.
+                local response_data = { { id, r and r.body } }
                 ---@diagnostic disable-next-line: param-type-mismatch
                 client:notify('tsserver/response', response_data)
               end)
@@ -217,14 +223,9 @@ return {
               },
               -- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
               diagnostics = { disable = { 'missing-fields' } },
-              workspace = {
-                checkThirdParty = true,
-                library = {
-                  vim.env.VIMRUNTIME,
-                  '~/.local/share/nvim/lazy/dracula.nvim',
-                },
-              },
-              -- other settings ...
+              -- Neovim's runtime and plugin types come from lazydev (lazydev.lua), which
+              -- adds only what a file actually requires; a fixed library here slows lua_ls.
+              workspace = { checkThirdParty = false },
             },
           },
           capabilities = capabilities,
@@ -242,7 +243,11 @@ return {
       -- You can add other tools here that you want Mason to install
       -- for you, so that they are available from within Neovim.
       local ensure_installed = vim.tbl_keys(servers or {})
-      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+      -- Non-LSP tools go only to mason-tool-installer (mason-lspconfig accepts server names only).
+      --  tree-sitter-cli: nvim-treesitter (main branch) needs it to build parsers.
+      --  markdownlint: used by nvim-lint (lint.lua).
+      local tools = vim.list_extend(vim.deepcopy(ensure_installed), { 'tree-sitter-cli', 'markdownlint' })
+      require('mason-tool-installer').setup { ensure_installed = tools }
 
       -- Register each server's config with the native vim.lsp.config API
       -- (Neovim 0.11+). mason-lspconfig v2 then calls vim.lsp.enable() for

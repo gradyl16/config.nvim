@@ -65,6 +65,12 @@ set('n', '<c-down>', '<c-w>-', { desc = 'Decrease window height' })
 set('n', '<left>', 'gT')
 set('n', '<right>', 'gt')
 
+-- Jump forward in the jumplist (what <C-i> did before harpoon took it; <C-o> goes back).
+--   Terminals that use the kitty keyboard protocol (kitty, and zellij passing it through)
+--   send <C-i> and <Tab> as different keys, so <C-i> can stay the harpoon picker.
+--   `noremap` makes the <C-i> here the built-in jump, not the harpoon mapping.
+set('n', '<Tab>', '<C-i>', { noremap = true, desc = 'Jump forward (jumplist)' })
+
 -- Toggle hlsearch if it's on, otherwise just do "enter"
 set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 set('n', '<CR>', function()
@@ -76,6 +82,14 @@ set('n', '<CR>', function()
     return k '<CR>'
   end
 end, { expr = true })
+
+-- Neovim's default LSP keys (grr, grn, gra, gri, grt, grx) can never fire: snacks maps `gr`
+-- (references) with nowait. Their jobs have other keys: <leader>rn rename, <leader>ca code
+-- action, gI implementation, gy type definition, gr references. Remove them so `gr` is clean.
+for _, lhs in ipairs { 'grr', 'grn', 'gra', 'gri', 'grt', 'grx' } do
+  pcall(vim.keymap.del, 'n', lhs)
+end
+pcall(vim.keymap.del, 'x', 'gra')
 
 -- Diagnostics
 set('n', '<leader>e', '<cmd>lua vim.diagnostic.open_float()<CR>', { desc = 'Show diagnostic [E]rror messages' })

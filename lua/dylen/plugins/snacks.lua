@@ -120,7 +120,21 @@ return {
         sources = {
           files = { hidden = true },
           grep = { hidden = true },
-          explorer = { hidden = true },
+          explorer = {
+            hidden = true,
+            on_show = function(picker)
+              vim.schedule(function()
+                if picker.closed then
+                  return
+                end
+                for _, other in ipairs(Snacks.picker.get { source = 'explorer' }) do
+                  if other ~= picker then
+                    other:close()
+                  end
+                end
+              end)
+            end,
+          },
         },
       },
       quickfile = { enabled = true },

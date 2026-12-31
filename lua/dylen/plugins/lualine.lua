@@ -29,20 +29,31 @@ return {
         return not vim.bo.filetype:match '^snacks_picker'
       end
 
+      local gap = {
+        function()
+          return ' '
+        end,
+        padding = 0,
+        color = { bg = C.base },
+        separator = '',
+      }
+
       return {
         options = {
           theme = 'catppuccin-nvim', -- follows the active catppuccin flavour (frappé)
           globalstatus = true,
           component_separators = '',
-          section_separators = { left = '', right = '' },
+          section_separators = '',
           disabled_filetypes = { statusline = { 'snacks_dashboard' } },
           refresh = { statusline = 1000 },
         },
         sections = {
-          lualine_a = { { 'mode', icon = '', separator = { left = '' }, right_padding = 2 } },
+          lualine_a = { { 'mode', icon = '', separator = { left = '', right = '' } } },
           lualine_b = {
-            { 'branch', icon = '' },
-            { 'diff', symbols = { added = ' ', modified = ' ', removed = ' ' } },
+            gap,
+            { 'branch', icon = '', separator = { left = '', right = '' } },
+            gap,
+            { 'diff', symbols = { added = ' ', modified = ' ', removed = ' ' }, separator = { left = '', right = '' } },
           },
           lualine_c = {
             { 'filetype', icon_only = true, padding = { left = 2, right = 0 }, cond = not_picker },
@@ -78,10 +89,10 @@ return {
               end,
               color = { fg = C.peach },
             },
-            { lsp_clients, color = { fg = C.overlay1 } },
+            { lsp_clients, color = { fg = C.base, bg = C.pink }, separator = { left = '', right = '' } },
           },
-          lualine_y = { { 'progress' } },
-          lualine_z = { { 'location', separator = { right = '' }, left_padding = 2 } },
+          lualine_y = { gap, { 'progress', separator = { left = '', right = '' } }, gap },
+          lualine_z = { { 'location', separator = { left = '', right = '' } } },
         },
         inactive_sections = {
           lualine_c = { 'filename' },

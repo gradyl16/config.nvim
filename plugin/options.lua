@@ -67,6 +67,9 @@ opt.cursorline = true
 
 -- Rounded border on every floating window (hover, signature help, diagnostics, ...)
 opt.winborder = 'rounded'
+opt.pumborder = 'rounded'
+
+opt.fillchars:append { eob = ' ', fold = ' ', diff = '╱' }
 
 -- Minimal number of screen lines to keep above and below the cursor.
 opt.scrolloff = 8
@@ -86,8 +89,16 @@ opt.formatoptions:remove 'o'
 -- underlines); show it at the end of the line again.
 vim.diagnostic.config {
   severity_sort = true, -- errors win over warnings in the sign column and inline
-  virtual_text = { spacing = 2, source = 'if_many' }, -- name the source when several report
+  virtual_text = { spacing = 2, source = 'if_many', prefix = '●' }, -- name the source when several report
   float = { source = 'if_many' }, -- <leader>e (border comes from 'winborder')
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = ' ',
+      [vim.diagnostic.severity.WARN] = ' ',
+      [vim.diagnostic.severity.INFO] = ' ',
+      [vim.diagnostic.severity.HINT] = '󰌵 ',
+    },
+  },
 }
 
 -- Remote-plugin providers nothing in this config uses: skip probing for them at

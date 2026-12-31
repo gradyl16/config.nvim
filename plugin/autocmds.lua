@@ -42,8 +42,7 @@ vim.api.nvim_create_autocmd('SwapExists', {
       vim.v.swapchoice = 'o'
       vim.schedule(function()
         vim.notify(
-          'Swap file has unsaved changes from a crashed session; opened read-only. Use :recover to restore, or delete '
-            .. vim.v.swapname,
+          'Swap file has unsaved changes from a crashed session; opened read-only. Use :recover to restore, or delete ' .. vim.v.swapname,
           vim.log.levels.WARN
         )
       end)

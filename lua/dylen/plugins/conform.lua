@@ -40,7 +40,7 @@ return {
         rust = { 'rustfmt' },
         tex = { 'tex-fmt' },
         python = { 'isort', 'black' },
-        sh = {'shfmt'}
+        sh = { 'shfmt' },
       },
     },
   },

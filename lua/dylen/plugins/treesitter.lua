@@ -11,13 +11,7 @@ return {
       -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
       --
       local languages = {
-        'bash',
         'html',
-        'scss',
-        'svelte',
-        'typst',
-        'yaml',
-        'regex',
         'css',
         'lua',
         'javascript',
@@ -35,23 +29,22 @@ return {
         'c',
       }
 
-      require('nvim-treesitter').install(languages)
+      -- Parsers other plugins rely on, without turning on Treesitter for their filetypes here:
+      --  regex: noice cmdline + snacks.picker highlighting
+      --  yaml: render-markdown (front matter)
+      --  bash, vim, vimdoc: noice cmdline / hover docs injections
+      --  scss: <style lang="scss"> blocks in .vue files
+      local extra_parsers = { 'regex', 'yaml', 'bash', 'vim', 'vimdoc', 'scss' }
 
-      -- Map parser names to the filetypes that use them (e.g. bash -> sh,
-      -- tsx -> typescriptreact) so the autocmd matches real filetypes.
-      local filetypes = {}
-      for _, lang in ipairs(languages) do
-        vim.list_extend(filetypes, vim.treesitter.language.get_filetypes(lang))
-      end
+      require('nvim-treesitter').install(vim.list_extend(vim.deepcopy(languages), extra_parsers))
 
       -- Start Treesitter automatically
       vim.api.nvim_create_autocmd('FileType', {
-        pattern = filetypes,
+        pattern = languages,
         callback = function()
           -- syntax highlighting, provided by Neovim
           vim.treesitter.start()
-          -- folds, provided by Neovim
-          vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+          -- folds come from nvim-ufo (nvim-ufo.lua)
           -- indentation, provided by nvim-treesitter
           vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end,

@@ -48,7 +48,17 @@ return {
       local lspkind = require 'lspkind'
       luasnip.config.setup {}
 
+      local bordered = cmp.config.window.bordered {
+        winhighlight = 'Normal:Pmenu,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None',
+      }
+
       cmp.setup {
+        window = {
+          completion = bordered,
+          documentation = cmp.config.window.bordered {
+            winhighlight = 'Normal:Pmenu,FloatBorder:CmpDocBorder,CursorLine:PmenuSel,Search:None',
+          },
+        },
         formatting = {
           format = lspkind.cmp_format {
             mode = 'symbol', -- show only symbol annotations

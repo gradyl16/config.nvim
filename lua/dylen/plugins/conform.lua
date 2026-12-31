@@ -8,9 +8,11 @@ return {
     lazy = false,
     keys = {
       {
-        '<leader>f',
+        -- <leader>cf, not <leader>f: <leader>f is the [F]ind group, so a bare <leader>f
+        -- always had to wait to see if a find key followed.
+        '<leader>cf',
         function()
-          require('conform').format { async = true, lsp_fallback = true }
+          require('conform').format { async = true, lsp_format = 'fallback' }
         end,
         mode = '',
         desc = '[F]ormat buffer',
@@ -39,9 +41,6 @@ return {
         tex = { 'tex-fmt' },
         python = { 'isort', 'black' },
         sh = {'shfmt'}
-      },
-      linters_by_ft = {
-        markdown = { 'markdownlint' },
       },
     },
   },

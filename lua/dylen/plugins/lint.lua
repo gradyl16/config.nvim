@@ -3,7 +3,6 @@ return {
     'mfussenegger/nvim-lint',
     event = { 'BufReadPre', 'BufNewFile' },
     opts = {},
-    build = { 'npm install -g markdownlint-cli' },
     config = function()
       local lint = require 'lint'
 

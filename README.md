@@ -8,7 +8,6 @@ This is a **personal** configuration. It is not meant to be a general-purpose co
 
 After applying the configuration, run `nvim` anywhere. Send interrupts if it hangs or errors out, then run `:checkhealth` to find missing dependencies.
 
-
 ---
 
 This document is a work in progress. It is not yet complete.

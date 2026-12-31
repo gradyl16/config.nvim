@@ -65,6 +65,12 @@ set('n', '<c-down>', '<c-w>-', { desc = 'Decrease window height' })
 set('n', '<left>', 'gT')
 set('n', '<right>', 'gt')
 
+-- Jump forward in the jumplist (what <C-i> did before harpoon took it; <C-o> goes back).
+--   Terminals that use the kitty keyboard protocol (kitty, and zellij passing it through)
+--   send <C-i> and <Tab> as different keys, so <C-i> can stay the harpoon picker.
+--   `noremap` makes the <C-i> here the built-in jump, not the harpoon mapping.
+set('n', '<Tab>', '<C-i>', { noremap = true, desc = 'Jump forward (jumplist)' })
+
 -- Toggle hlsearch if it's on, otherwise just do "enter"
 set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 set('n', '<CR>', function()
@@ -76,6 +82,14 @@ set('n', '<CR>', function()
     return k '<CR>'
   end
 end, { expr = true })
+
+-- Neovim's default LSP keys (grr, grn, gra, gri, grt, grx) can never fire: snacks maps `gr`
+-- (references) with nowait. Their jobs have other keys: <leader>rn rename, <leader>ca code
+-- action, gI implementation, gy type definition, gr references. Remove them so `gr` is clean.
+for _, lhs in ipairs { 'grr', 'grn', 'gra', 'gri', 'grt', 'grx' } do
+  pcall(vim.keymap.del, 'n', lhs)
+end
+pcall(vim.keymap.del, 'x', 'gra')
 
 -- Diagnostics
 set('n', '<leader>e', '<cmd>lua vim.diagnostic.open_float()<CR>', { desc = 'Show diagnostic [E]rror messages' })
@@ -114,33 +128,6 @@ end)
 
 -- [[ Plugin Keymaps ]]
 --
--- Markdown preview
-set('n', '<leader>o', function()
-  vim.fn.jobstart({ 'tatum', 'serve', '--open', vim.fn.expand '%' }, { noremap = true, silent = true })
-end)
-
--- Persistence
---
--- load the session for the current directory
-set('n', '<leader>qs', function()
-  require('persistence').load()
-end)
-
--- select a session to load
-set('n', '<leader>qS', function()
-  require('persistence').select()
-end)
-
--- load the last session
-set('n', '<leader>ql', function()
-  require('persistence').load { last = true }
-end)
-
--- stop Persistence => session won't be saved on exit
-set('n', '<leader>qd', function()
-  require('persistence').stop()
-end)
-
 -- CodeSnap
 --
 -- save the selected visual block

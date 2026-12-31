@@ -5,19 +5,46 @@ return {
     lazy = false,
     ---@type snacks.Config
     opts = {
-      bigfile = {
-        enabled = true,
-        size = 0.75 * 1024 * 1024, -- 0.75 MiB (carried over from bigfile.nvim)
-      },
+      -- Replaces bigfile.nvim (removed): same job, no deprecated vim.validate call.
+      bigfile = { enabled = true, size = 0.75 * 1024 * 1024 }, -- 0.75 MiB, as bigfile.nvim had
       dashboard = {
         sections = {
-          { section = 'header' },
+          {
+            align = 'center',
+            padding = 2,
+            text = {
+              { '╭─╮  ', hl = 'DashboardPink' },
+              { '╭─╮  ', hl = 'DashboardMauve' },
+              { '╭─╮  ', hl = 'DashboardLavender' },
+              { '╷ ╷  ', hl = 'DashboardSky' },
+              { '╷  ', hl = 'DashboardGreen' },
+              { '╭┬╮\n', hl = 'DashboardPeach' },
+              { '│ │  ', hl = 'DashboardPink' },
+              { '├─╯  ', hl = 'DashboardMauve' },
+              { '│ │  ', hl = 'DashboardLavender' },
+              { '╰╮│  ', hl = 'DashboardSky' },
+              { '│  ', hl = 'DashboardGreen' },
+              { '│││\n', hl = 'DashboardPeach' },
+              { '╵ ╵  ', hl = 'DashboardPink' },
+              { '╰─╴  ', hl = 'DashboardMauve' },
+              { '╰─╯  ', hl = 'DashboardLavender' },
+              { ' ╰╯  ', hl = 'DashboardSky' },
+              { '╵  ', hl = 'DashboardGreen' },
+              { '╵ ╵', hl = 'DashboardPeach' },
+            },
+          },
           {
             pane = 2,
-            section = 'terminal',
-            cmd = 'colorscript -e square',
-            height = 5,
-            padding = 1,
+            align = 'center',
+            padding = 2,
+            text = {
+              { '●  ', hl = 'DashboardPink' },
+              { '●  ', hl = 'DashboardMauve' },
+              { '●  ', hl = 'DashboardLavender' },
+              { '●  ', hl = 'DashboardSky' },
+              { '●  ', hl = 'DashboardGreen' },
+              { '●', hl = 'DashboardPeach' },
+            },
           },
           { section = 'keys', gap = 1, padding = 1 },
           { pane = 2, icon = ' ', title = 'Recent Files', section = 'recent_files', indent = 2, padding = 1 },
@@ -40,25 +67,74 @@ return {
         },
       },
       explorer = { enabled = true },
-      indent = { enabled = true },
-      input = { enabled = true },
-      image = {
-        -- zellij can't pass through the kitty graphics protocol
-        enabled = vim.env.ZELLIJ == nil,
-        doc = {
+      indent = {
+        enabled = true,
+        chunk = {
           enabled = true,
-          inline = true,
+          char = { corner_top = '╭', corner_bottom = '╰', horizontal = '─', vertical = '│', arrow = '─' },
         },
       },
+      input = { enabled = true },
+      -- Off: zellij doesn't pass the kitty graphics protocol through yet, so images can't
+      -- render. Re-enable (doc = { enabled = true, inline = true }) once it does.
+      image = { enabled = false },
+      -- noice (noice.lua) owns vim.notify and LSP progress and draws them with this.
       notifier = {
         enabled = true,
         timeout = 3000,
       },
       picker = {
+        prompt = ' ',
+        layouts = {
+          default = {
+            layout = {
+              box = 'horizontal',
+              backdrop = false,
+              width = 0.8,
+              min_width = 120,
+              height = 0.8,
+              border = 'none',
+              {
+                box = 'vertical',
+                { win = 'input', height = 1, border = 'rounded', title = ' {title} {live} {flags}', title_pos = 'center' },
+                { win = 'list', border = 'rounded' },
+              },
+              { win = 'preview', title = ' {preview} ', title_pos = 'center', border = 'rounded', width = 0.5 },
+            },
+          },
+          sidebar = {
+            layout = {
+              backdrop = false,
+              width = 40,
+              min_width = 40,
+              height = 0,
+              position = 'left',
+              border = 'none',
+              box = 'vertical',
+              { win = 'input', height = 1, border = 'rounded', title = ' {title} {live} {flags}', title_pos = 'center' },
+              { win = 'list', border = 'rounded' },
+              { win = 'preview', title = ' {preview} ', height = 0.4, border = 'rounded' },
+            },
+          },
+        },
         sources = {
           files = { hidden = true },
           grep = { hidden = true },
-          explorer = { hidden = true },
+          explorer = {
+            hidden = true,
+            on_show = function(picker)
+              vim.schedule(function()
+                if picker.closed then
+                  return
+                end
+                for _, other in ipairs(Snacks.picker.get { source = 'explorer' }) do
+                  if other ~= picker then
+                    other:close()
+                  end
+                end
+              end)
+            end,
+          },
         },
       },
       quickfile = { enabled = true },
@@ -101,9 +177,10 @@ return {
       {
         '<leader>n',
         function()
-          Snacks.picker.notifications()
+          -- noice owns messages/notifications (noice.lua); this lists all of them, errors included.
+          Snacks.picker.noice()
         end,
-        desc = 'Notification History',
+        desc = 'Notification / Message History',
       },
       {
         '-',
@@ -256,13 +333,6 @@ return {
           Snacks.picker.autocmds()
         end,
         desc = 'Autocmds',
-      },
-      {
-        '<leader>sb',
-        function()
-          Snacks.picker.lines()
-        end,
-        desc = 'Buffer Lines',
       },
       {
         '<leader>sc',
@@ -464,13 +534,6 @@ return {
         desc = 'Select Scratch Buffer',
       },
       {
-        '<leader>n',
-        function()
-          Snacks.notifier.show_history()
-        end,
-        desc = 'Notification History',
-      },
-      {
         '<leader>bd',
         function()
           Snacks.bufdelete()
@@ -505,20 +568,6 @@ return {
           Snacks.notifier.hide()
         end,
         desc = 'Dismiss All Notifications',
-      },
-      {
-        '<c-/>',
-        function()
-          Snacks.terminal()
-        end,
-        desc = 'Toggle Terminal',
-      },
-      {
-        '<c-_>',
-        function()
-          Snacks.terminal()
-        end,
-        desc = 'which_key_ignore',
       },
       {
         ']]',

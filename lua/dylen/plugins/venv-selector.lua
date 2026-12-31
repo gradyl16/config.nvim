@@ -1,15 +1,22 @@
+-- venv-selector.lua
+--
+-- Pick and activate a Python environment (venv, conda, uv, poetry, pyenv, ...) for the
+-- LSP, debugger and terminals. Its default searches already cover conda (~/.conda/envs,
+-- ~/miniconda3, /opt/anaconda) and any `bin/python` under the project, so venvs with
+-- custom names (e.g. `bottle-env`) are found without extra config.
 return {
   'linux-cultist/venv-selector.nvim',
-  -- dependencies = { 'neovim/nvim-lspconfig', 'nvim-telescope/telescope.nvim', 'mfussenegger/nvim-dap-python' },
-  dependencies = { 'neovim/nvim-lspconfig', 'nvim-telescope/telescope.nvim' },
-  opts = {
-    name = { 'venv', 'bottle-env' },
-    branch = "regexp",
-  },
+  dependencies = { 'neovim/nvim-lspconfig', 'folke/snacks.nvim' },
+  ft = 'python', -- load for Python files so the cached venv is re-activated automatically
   keys = {
-    -- Keymap to open VenvSelector to pick a venv.
-    { '<leader>vs', '<cmd>VenvSelect<cr>' },
-    -- Keymap to retrieve the venv from a cache (the one previously used for the same project directory).
-    { '<leader>vc', '<cmd>VenvSelectCached<cr>' },
+    { '<leader>vs', '<cmd>VenvSelect<cr>', desc = 'Select a Python venv' },
+    { '<leader>vc', '<cmd>VenvSelectCached<cr>', desc = 'Use the cached venv for this project' },
+  },
+  opts = {
+    options = {
+      picker = 'snacks',
+      -- By default it replaces vim.notify with its own wrapper, overriding snacks.notifier.
+      override_notify = false,
+    },
   },
 }

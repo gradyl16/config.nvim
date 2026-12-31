@@ -12,23 +12,25 @@ return {
     config = function(_, opts) -- This is the function that runs, AFTER loading
       require('which-key').setup(opts)
 
-      -- Document existing key chains
+      -- Document existing key chains (in normal and visual mode, since some chains such as
+      -- <leader>r, <leader>s and <leader>g have visual-mode mappings too).
       require('which-key').add {
+        mode = { 'n', 'x' },
+        { '<leader>b', group = '[B]uffer' },
         { '<leader>c', group = '[C]ode' },
         { '<leader>d', group = '[D]ocument' },
+        { '<leader>f', group = '[F]ind' },
+        { '<leader>g', group = '[G]it' },
         { '<leader>h', group = 'Git [H]unk' },
-        { '<leader>o', group = '[O]pen' },
+        { '<leader>H', group = '[H]arpoon' },
         { '<leader>p', group = 'Session [P]ersistence' },
         { '<leader>r', group = '[R]efactor' },
         { '<leader>s', group = '[S]earch' },
         { '<leader>t', group = '[T]oggle' },
+        { '<leader>u', group = '[U]I toggles' },
         { '<leader>v', group = '[V]env Select' },
         { '<leader>w', group = '[W]orkspace' },
         { '<leader>x', group = 'E[x]amine Trouble' },
-      }
-      -- visual mode
-      require('which-key').add {
-        { '<leader>h', desc = 'Git [H]unk', mode = 'v' },
       }
     end,
   },

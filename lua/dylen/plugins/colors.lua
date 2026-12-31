@@ -84,6 +84,7 @@ return {
             DashboardSky = { fg = c.sky },
             DashboardGreen = { fg = c.green },
             DashboardPeach = { fg = c.peach },
+            RenderMarkdownCodeBorder = { fg = c.lavender },
             WhichKeyDesc = { fg = c.text },
             WhichKeyGroup = { fg = c.lavender },
           }

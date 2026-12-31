@@ -69,6 +69,9 @@ return {
       explorer = { enabled = true },
       indent = {
         enabled = true,
+        filter = function(buf)
+          return vim.g.snacks_indent ~= false and vim.b[buf].snacks_indent ~= false and vim.bo[buf].buftype == '' and vim.bo[buf].filetype ~= 'markdown'
+        end,
         chunk = {
           enabled = true,
           char = { corner_top = '╭', corner_bottom = '╰', horizontal = '─', vertical = '│', arrow = '─' },

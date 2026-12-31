@@ -14,6 +14,14 @@ return {
     latex = { enabled = false },
     pipe_table = { preset = 'round' },
     heading = { backgrounds = {} },
-    code = { width = 'block', left_pad = 2, right_pad = 2, min_width = 40, border = 'thin' },
+    code = { disable = true },
+    custom_handlers = {
+      markdown = {
+        extends = true,
+        parse = function(ctx)
+          return require('dylen.code_box').parse(ctx)
+        end,
+      },
+    },
   },
 }

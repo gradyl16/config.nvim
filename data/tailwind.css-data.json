@@ -1,0 +1,16 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    { "name": "@theme", "description": "Defines theme variables (design tokens) that also create utility classes.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#theme-directive" }] },
+    { "name": "@source", "description": "Explicitly adds files or globs for Tailwind to scan for class names.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#source-directive" }] },
+    { "name": "@utility", "description": "Adds a custom utility that works with variants like hover:, focus: and lg:.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#utility-directive" }] },
+    { "name": "@variant", "description": "Applies a Tailwind variant to styles in your CSS.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#variant-directive" }] },
+    { "name": "@custom-variant", "description": "Adds a custom variant to your project.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#custom-variant-directive" }] },
+    { "name": "@apply", "description": "Inlines existing utility classes into your own custom CSS.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#apply-directive" }] },
+    { "name": "@reference", "description": "Imports a stylesheet for reference (for @apply/@variant) without emitting its CSS.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#reference-directive" }] },
+    { "name": "@config", "description": "Loads a legacy JavaScript-based configuration file.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#config-directive" }] },
+    { "name": "@plugin", "description": "Loads a legacy JavaScript-based plugin.", "references": [{ "name": "Tailwind CSS", "url": "https://tailwindcss.com/docs/functions-and-directives#plugin-directive" }] },
+    { "name": "@tailwind", "description": "Inserts Tailwind's base, components, utilities and variants styles (Tailwind v3)." },
+    { "name": "@screen", "description": "Creates a media query that references a breakpoint by name (Tailwind v3)." }
+  ]
+}

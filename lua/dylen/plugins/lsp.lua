@@ -114,9 +114,18 @@ return {
           -- Web files only (its defaults also cover markdown, PHP, Elixir, Clojure, ... and it
           -- treats any .git folder as a project root, so it started in e.g. every README).
           filetypes = {
-            'html', 'css', 'scss', 'sass', 'less',
-            'javascript', 'javascriptreact', 'typescript', 'typescriptreact',
-            'vue', 'svelte', 'astro',
+            'html',
+            'css',
+            'scss',
+            'sass',
+            'less',
+            'javascript',
+            'javascriptreact',
+            'typescript',
+            'typescriptreact',
+            'vue',
+            'svelte',
+            'astro',
           },
         },
         -- cssls and tailwindcss both attach to .css files: cssls for plain CSS (properties,
